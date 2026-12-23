@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import type {Product} from "./types"
 import {fetchProducts} from "./api/productApi.ts"
 import './App.css'
+import { ProductCard } from './components/ProductCard.tsx'
 
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -35,21 +36,23 @@ function App() {
 }, []);
 
   return (
-    <>
+    <main className="catalog">
      <h1>Каталог товаров</h1>
      {isLoading  && <p>Загрузка товаров...</p>}
      {error && <p>{error}</p>}
-     {!error && !isLoading &&  <ul>
+     {!isLoading && !error && products.length === 0 && <p>Товары не найдены</p>}
+     {!error && !isLoading && products.length > 0 && <ul className="product-list">
       {products.map((product) => (
-        <li key={product.id}>
-         {product.title} - {product.price} 
-         </li>
+        <ProductCard 
+        key={product.id}
+        product={product}  
+         />
       ))
         
       }
      </ul>}
     
-    </>
+    </main>
   )
 }
 

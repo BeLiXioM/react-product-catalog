@@ -1,0 +1,17 @@
+import type { Product } from "../types";
+
+type ProductCardProps = {
+    product: Product;
+}
+
+export function ProductCard(props: ProductCardProps){
+return (
+    <li className="product-card">
+        <img src={props.product.thumbnail} alt={props.product.title} loading="lazy"></img>
+        <h2>{props.product.title}</h2>
+        <p className="product-category">{props.product.category}</p>
+        <p className="product-description">{props.product.description}</p>
+        <p className="product-price">{props.product.price} $</p>
+    </li>
+)
+}

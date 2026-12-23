@@ -1,32 +1,52 @@
-# React + TypeScript + Vite
+# Каталог товаров
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Учебное frontend-приложение на React и TypeScript,
+получающее данные товаров из внешнего REST API DummyJSON.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Асинхронная загрузка товаров с сервера.
+- Отображение карточек товаров с фотографиями,
+  названиями, описаниями, категориями и ценами.
+- Обработка состояний загрузки, ошибки и пустого результата.
+- Отмена запросов через AbortController.
+- Очистка эффектов React.
+- Адаптивная сетка карточек на CSS Grid.
+- Отложенная загрузка изображений.
 
-## React Compiler
+## Технологии
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- TypeScript
+- Vite
+- CSS (Grid, Flexbox)
+- Fetch API
+- DummyJSON
+- Oxlint
 
-## Expanding the Oxlint configuration
+## Запуск проекта
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+git clone https://github.com/BeLiXioM/react-product-catalog.git
+cd react-product-catalog
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Проверка проекта
+
+```bash
+npm run build
+npm run lint
+```
+
+## Структура проекта
+
+- `src/api/` — взаимодействие с API.
+- `src/components/` — компоненты интерфейса.
+- `src/types.ts` — типы данных.
+- `src/App.tsx` — основная логика приложения.
+- `src/App.css` — стили каталога.
+- `src/index.css` — глобальные стили.
+
+Проект находится в разработке.
