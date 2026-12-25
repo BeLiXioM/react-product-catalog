@@ -4,7 +4,7 @@ export type Product = {
     price: number;
     description: string;
     category: string;
-    thumbnail: string
+    thumbnail: string;
 }
 
 export type ProductsResponse = {
@@ -12,4 +12,10 @@ export type ProductsResponse = {
     total: number;
     skip: number;
     limit: number;
+}
+
+export type Category = {
+    slug: string;
+    name: string;
+    url: string;
 }
