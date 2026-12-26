@@ -1,30 +1,53 @@
 import type {Product, ProductsResponse} from "../types";
 import type { Category } from "../types";
+import type { SortOrder } from "../types";
 
-export async function fetchProducts(query: string, category: string, signal?: AbortSignal): Promise<Product[]> {
+export async function fetchProducts(
+  query: string,
+  category: string,
+  sortOrder: SortOrder,
+  signal?: AbortSignal
+): Promise<Product[]> {
+  const cleanQuery = query.trim();
+  const params = new URLSearchParams();
 
-        const cleanQuery = query.trim();   
-        const params = new URLSearchParams({
-            q: cleanQuery,
-            limit: "0"
-        })    
-        const url = cleanQuery !== ""
-    ? `https://dummyjson.com/products/search?${params.toString()}`
-    : category !== "all"
-    ? `https://dummyjson.com/products/category/${category}`
-    : "https://dummyjson.com/products";
-        const response = await fetch(url, {signal});
+  if (cleanQuery !== "") {
+    params.set("q", cleanQuery);
+    params.set("limit", "0");
+  }
 
-        if (!response.ok){
-            throw new Error("Ошибка запроса");
-        }
+  if (sortOrder !== "default") {
+    const [sortBy, order] = sortOrder.split("-");
 
-        const data: ProductsResponse = await response.json();
-        if (cleanQuery !== "" && category !== "all"){
-            return data.products.filter(product => product.category === category)
-        }
-        return data.products;
-    
+    if (sortBy && order) {
+      params.set("sortBy", sortBy);
+      params.set("order", order);
+    }
+  }
+
+  const url = new URL(
+    cleanQuery !== ""
+      ? "https://dummyjson.com/products/search"
+      : category !== "all"
+        ? `https://dummyjson.com/products/category/${category}`
+        : "https://dummyjson.com/products"
+  );
+
+  url.search = params.toString();
+
+  const response = await fetch(url, { signal });
+
+  if (!response.ok) {
+    throw new Error("Ошибка запроса");
+  }
+
+  const data: ProductsResponse = await response.json();
+
+  if (cleanQuery !== "" && category !== "all") {
+    return data.products.filter(product => product.category === category);
+  }
+
+  return data.products;
 }
 
 export async function fetchCategories(signal?: AbortSignal): Promise<Category[]>{

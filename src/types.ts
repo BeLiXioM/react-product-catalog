@@ -19,3 +19,10 @@ export type Category = {
     name: string;
     url: string;
 }
+
+export type SortOrder =
+  | "default"
+  | "price-asc"
+  | "price-desc"
+  | "title-asc"
+  | "title-desc";

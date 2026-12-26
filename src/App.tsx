@@ -5,6 +5,7 @@ import './App.css'
 import { ProductCard } from './components/ProductCard.tsx'
 import type { Category } from './types'
 import { fetchCategories } from './api/productApi.ts'
+import type { SortOrder } from "./types";
 
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -15,6 +16,7 @@ function App() {
   const [categoriesError, setCategoriesError] = useState("");
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("default");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -22,7 +24,7 @@ function App() {
       setError("");
       setIsLoading(true);
       try{
-      const res = await fetchProducts(query, selectedCategory, controller.signal); 
+      const res = await fetchProducts(query, selectedCategory, sortOrder, controller.signal); 
       if (!controller.signal.aborted) {
         setProducts(res);
       }
@@ -45,7 +47,7 @@ function App() {
     clearTimeout(timer);
     controller.abort();
   };
-}, [query, selectedCategory]);
+}, [query, selectedCategory, sortOrder]);
 
 useEffect(() => {
   const controllerCat = new AbortController();
@@ -91,6 +93,18 @@ useEffect(() => {
         </option>
       ))}
      </select>
+     <select
+  className="category-select"
+  aria-label="Сортировка товаров"
+  value={sortOrder}
+  onChange={event => setSortOrder(event.currentTarget.value as SortOrder)}
+>
+  <option value="default">По умолчанию</option>
+  <option value="price-asc">Сначала дешёвые</option>
+  <option value="price-desc">Сначала дорогие</option>
+  <option value="title-asc">Название: A–Z</option>
+  <option value="title-desc">Название: Z–A</option>
+</select>
      </div>
      {isLoading  && <p>Загрузка товаров...</p>}
      {error && <p>{error}</p>}
