@@ -1,4 +1,4 @@
-import type {Product, ProductsResponse} from "../types";
+import type { ProductsResponse} from "../types";
 import type { Category } from "../types";
 import type { SortOrder } from "../types";
 
@@ -6,14 +6,22 @@ export async function fetchProducts(
   query: string,
   category: string,
   sortOrder: SortOrder,
+  limit: number,
+  skip: number,
   signal?: AbortSignal
-): Promise<Product[]> {
+): Promise<ProductsResponse> {
   const cleanQuery = query.trim();
   const params = new URLSearchParams();
+  params.set("limit", String(limit));
+  params.set("skip", String(skip));
 
   if (cleanQuery !== "") {
     params.set("q", cleanQuery);
-    params.set("limit", "0");
+  }
+
+  if (cleanQuery !== "" && category === "all") {
+  params.set("limit", "0");
+  params.set("skip", "0");
   }
 
   if (sortOrder !== "default") {
@@ -44,10 +52,20 @@ export async function fetchProducts(
   const data: ProductsResponse = await response.json();
 
   if (cleanQuery !== "" && category !== "all") {
-    return data.products.filter(product => product.category === category);
-  }
+    const filteredProducts = data.products.filter(
+        product => product.category === category
+    );
+    const paginatedProducts = filteredProducts.slice(skip, skip + limit);
+  return  {
+        products: paginatedProducts,
+        total: filteredProducts.length,
+        skip: skip,
+        limit: limit,
+    };
+}
 
-  return data.products;
+
+  return data;
 }
 
 export async function fetchCategories(signal?: AbortSignal): Promise<Category[]>{

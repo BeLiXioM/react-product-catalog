@@ -90,3 +90,26 @@
   border-radius: 10px;
   
 }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.pagination button{
+  background-color: #2563eb;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.pagination button:disabled{
+  background-color: #cbd5e1;
+  cursor: not-allowed;
+}

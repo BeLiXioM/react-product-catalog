@@ -6,6 +6,10 @@ import { ProductCard } from './components/ProductCard.tsx'
 import type { Category } from './types'
 import { fetchCategories } from './api/productApi.ts'
 import type { SortOrder } from "./types";
+import { Pagination } from "./components/Pagination.tsx";
+
+const PAGE_SIZE = 12;
+
 
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -17,6 +21,11 @@ function App() {
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortOrder, setSortOrder] = useState<SortOrder>("default");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  
+  const skip = (page - 1) * PAGE_SIZE;
+  const totalPages = Math.ceil(total / PAGE_SIZE);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -24,9 +33,10 @@ function App() {
       setError("");
       setIsLoading(true);
       try{
-      const res = await fetchProducts(query, selectedCategory, sortOrder, controller.signal); 
+      const res = await fetchProducts(query, selectedCategory, sortOrder, PAGE_SIZE, skip, controller.signal); 
       if (!controller.signal.aborted) {
-        setProducts(res);
+        setProducts(res.products);
+        setTotal(res.total);
       }
     } catch {
       if (!controller.signal.aborted) {
@@ -47,7 +57,7 @@ function App() {
     clearTimeout(timer);
     controller.abort();
   };
-}, [query, selectedCategory, sortOrder]);
+}, [query, selectedCategory, sortOrder, skip]);
 
 useEffect(() => {
   const controllerCat = new AbortController();
@@ -82,10 +92,10 @@ useEffect(() => {
     <main className="catalog">
      <h1>Каталог товаров</h1>
      <div className="catalog-filters">
-     <input className='search-input' type="text" placeholder="Поиск товаров..." value={query} onChange={event => setQuery(event.currentTarget.value)}/>
+     <input className='search-input' type="text" placeholder="Поиск товаров..." value={query} onChange={event => {setQuery(event.currentTarget.value); setPage(1);}}/>
      {isCategoriesLoading && <p>Загрузка категорий...</p>}
      {categoriesError && <p>{categoriesError}</p>}
-     <select className="category-select" disabled={isCategoriesLoading} value={selectedCategory} onChange={event => setSelectedCategory(event.currentTarget.value)}>
+     <select className="category-select" disabled={isCategoriesLoading} value={selectedCategory} onChange={event => {setSelectedCategory(event.currentTarget.value); setPage(1);}}>
       <option value="all">Все</option>
       {categories.map(category => (
         <option key={category.slug} value={category.slug}>
@@ -97,7 +107,7 @@ useEffect(() => {
   className="category-select"
   aria-label="Сортировка товаров"
   value={sortOrder}
-  onChange={event => setSortOrder(event.currentTarget.value as SortOrder)}
+  onChange={event => {setSortOrder(event.currentTarget.value as SortOrder); setPage(1);}}
 >
   <option value="default">По умолчанию</option>
   <option value="price-asc">Сначала дешёвые</option>
@@ -119,7 +129,14 @@ useEffect(() => {
         
       }
      </ul>}
-    
+    {!isLoading && !error && totalPages > 1 && (
+    <Pagination
+        page={page}
+        totalPages={totalPages}
+        isLoading={isLoading}
+        onPageChange={setPage}
+    />
+)}
     </main>
   )
 }
