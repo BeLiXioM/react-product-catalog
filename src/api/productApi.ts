@@ -1,3 +1,4 @@
+import type { Product } from "../types";
 import type { ProductsResponse} from "../types";
 import type { Category } from "../types";
 import type { SortOrder } from "../types";
@@ -19,7 +20,7 @@ export async function fetchProducts(
     params.set("q", cleanQuery);
   }
 
-  if (cleanQuery !== "" && category === "all") {
+  if (cleanQuery !== "" && category !== "all") {
   params.set("limit", "0");
   params.set("skip", "0");
   }
@@ -78,4 +79,16 @@ export async function fetchCategories(signal?: AbortSignal): Promise<Category[]>
 
     const data: Category[] = await response.json();
     return data;
+}
+
+export async function fetchProductById(id:number, signal?: AbortSignal): Promise<Product> {
+  const url = `https://dummyjson.com/products/${id}`;
+
+  const response = await fetch(url, { signal });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  return await response.json();
 }
