@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import type { Product } from "../types";
+import { useLocation } from "react-router-dom";
 
 type ProductCardProps = {
     product: Product;
 }
 
 export function ProductCard(props: ProductCardProps){
+    const location = useLocation();
 return (
     <li className="product-card">
         <img src={props.product.thumbnail} alt={props.product.title} loading="lazy"></img>
@@ -13,7 +15,7 @@ return (
         <p className="product-category">{props.product.category}</p>
         <p className="product-description">{props.product.description}</p>
         <p className="product-price">{props.product.price} $</p>
-        <Link to={`/products/${props.product.id}`}>Подробнее</Link>
+        <Link to={`/products/${props.product.id}${location.search}`}  >Подробнее</Link>
     </li>
 )
 }

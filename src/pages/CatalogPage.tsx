@@ -7,25 +7,66 @@ import type { Category } from '../types'
 import { fetchCategories } from '../api/productApi.ts'
 import type { SortOrder } from "../types";
 import { Pagination } from "../components/Pagination.tsx";
+import { useSearchParams } from "react-router-dom";
+import { SORT_ORDERS } from "../types";
 
 const PAGE_SIZE = 12;
 
+function parseSortOrder(value: string | null): SortOrder {
+    return SORT_ORDERS.find(order => order === value) ?? "default";
+}
+
+function parsePage(value: string | null): number {
+    const page = Number(value);
+    if (Number.isInteger(page) && page > 0){
+      return page;
+    }
+    return 1;
+}
 
 function CatalogPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesError, setCategoriesError] = useState("");
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("default");
-  const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("q") ?? "";
+  const selectedCategory = searchParams.get("category") ?? "all";
+  const sortOrder = parseSortOrder(searchParams.get("sort"));
+  const page = parsePage(searchParams.get("page"));
   
   const skip = (page - 1) * PAGE_SIZE;
   const totalPages = Math.ceil(total / PAGE_SIZE);
+
+  function handleQueryChange(value: string){
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set("q", value);
+    newParams.set("page", "1");
+    setSearchParams(newParams, { replace: true});
+  }
+
+  function handleCategoryChange(value: string){
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set("category", value);
+    newParams.set("page", "1");
+    setSearchParams(newParams);
+  }
+
+  function handleSortChange(value: SortOrder){
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set("sort", value);
+    newParams.set("page", "1");
+    setSearchParams(newParams);
+  }
+
+  function handlePageChange(value: number){
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set("page", String(value));
+    setSearchParams(newParams);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -92,10 +133,10 @@ useEffect(() => {
     <main className="catalog">
      <h1>Каталог товаров</h1>
      <div className="catalog-filters">
-     <input className='search-input' type="text" placeholder="Поиск товаров..." value={query} onChange={event => {setQuery(event.currentTarget.value); setPage(1);}}/>
+     <input className='search-input' type="text" placeholder="Поиск товаров..." value={query} onChange={event => handleQueryChange(event.currentTarget.value)} />
      {isCategoriesLoading && <p>Загрузка категорий...</p>}
      {categoriesError && <p>{categoriesError}</p>}
-     <select className="category-select" disabled={isCategoriesLoading} value={selectedCategory} onChange={event => {setSelectedCategory(event.currentTarget.value); setPage(1);}}>
+     <select className="category-select" disabled={isCategoriesLoading} value={selectedCategory} onChange={event => handleCategoryChange(event.currentTarget.value)}>
       <option value="all">Все</option>
       {categories.map(category => (
         <option key={category.slug} value={category.slug}>
@@ -107,7 +148,7 @@ useEffect(() => {
   className="category-select"
   aria-label="Сортировка товаров"
   value={sortOrder}
-  onChange={event => {setSortOrder(event.currentTarget.value as SortOrder); setPage(1);}}
+  onChange={event => handleSortChange(parseSortOrder(event.currentTarget.value))}
 >
   <option value="default">По умолчанию</option>
   <option value="price-asc">Сначала дешёвые</option>
@@ -134,7 +175,7 @@ useEffect(() => {
         page={page}
         totalPages={totalPages}
         isLoading={isLoading}
-        onPageChange={setPage}
+        onPageChange={handlePageChange}
     />
 )}
     </main>

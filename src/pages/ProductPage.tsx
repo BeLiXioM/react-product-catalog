@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import type { Product } from "../types";
 import { fetchProductById } from "../api/productApi";
@@ -10,6 +10,7 @@ function ProductPage(){
     const [error, setError] = useState<string>('');
     const productId = Number(id);
     const isValidId = Number.isInteger(productId) && productId > 0;
+    const location = useLocation();
 
      useEffect(() => {
     if (!isValidId) {
@@ -50,7 +51,7 @@ function ProductPage(){
 
     return (
         <main className="product-page">
-        <Link to="/" className="back-link">
+        <Link to={`/${location.search}`} className="back-link">
         ← Вернуться в каталог
         </Link>
 

@@ -20,9 +20,12 @@ export type Category = {
     url: string;
 }
 
-export type SortOrder =
-  | "default"
-  | "price-asc"
-  | "price-desc"
-  | "title-asc"
-  | "title-desc";
+  export const SORT_ORDERS = [
+    "default",
+    "price-asc",
+    "price-desc",
+    "title-asc",
+    "title-desc"
+] as const;
+
+export type SortOrder = typeof SORT_ORDERS[number];
