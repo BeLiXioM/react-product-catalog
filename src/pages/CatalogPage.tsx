@@ -1,14 +1,11 @@
-import { useState, useEffect} from 'react'
-import type { Product } from '../types.ts'
-import {fetchProducts} from "../api/productApi.ts"
 import '../App.css'
 import { ProductCard } from '../components/ProductCard.tsx'
-import type { Category } from '../types'
-import { fetchCategories } from '../api/productApi.ts'
-import type { SortOrder } from "../types";
+import type { SortOrder} from "../types";
 import { Pagination } from "../components/Pagination.tsx";
 import { useSearchParams } from "react-router-dom";
-import { SORT_ORDERS } from "../types";
+import { useCategories } from "../hooks/useCategories";
+import { SORT_ORDERS } from '../types';
+import { useProducts } from '../hooks/useProducts.ts';
 
 const PAGE_SIZE = 12;
 
@@ -25,13 +22,7 @@ function parsePage(value: string | null): number {
 }
 
 function CatalogPage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [categoriesError, setCategoriesError] = useState("");
-  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
-  const [total, setTotal] = useState(0);
+  const {categories, categoriesError, isCategoriesLoading} = useCategories();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get("q") ?? "";
   const selectedCategory = searchParams.get("category") ?? "all";
@@ -39,6 +30,13 @@ function CatalogPage() {
   const page = parsePage(searchParams.get("page"));
   
   const skip = (page - 1) * PAGE_SIZE;
+  const { products, isLoading, error, total } = useProducts(
+    query,
+    selectedCategory,
+    sortOrder,
+    PAGE_SIZE,
+    skip
+  );
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
   function handleQueryChange(value: string){
@@ -67,67 +65,6 @@ function CatalogPage() {
     newParams.set("page", String(value));
     setSearchParams(newParams);
   }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadProducts() {
-      setError("");
-      setIsLoading(true);
-      try{
-      const res = await fetchProducts(query, selectedCategory, sortOrder, PAGE_SIZE, skip, controller.signal); 
-      if (!controller.signal.aborted) {
-        setProducts(res.products);
-        setTotal(res.total);
-      }
-    } catch {
-      if (!controller.signal.aborted) {
-        setError("Не удалось загрузить товары");
-      }
-    } finally {
-      if (!controller.signal.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }
-
-  const timer = setTimeout(() => {
-    loadProducts()
-  }, 500);
-
-  return () => {
-    clearTimeout(timer);
-    controller.abort();
-  };
-}, [query, selectedCategory, sortOrder, skip]);
-
-useEffect(() => {
-  const controllerCat = new AbortController();
-  
-  async function loadCategories(){
-    try{
-      const res = await fetchCategories(controllerCat.signal);
-      if(!controllerCat.signal.aborted){
-        setCategories(res);
-      }
-    }
-    catch{
-      if (!controllerCat.signal.aborted) {
-        setCategoriesError("Не удалось загрузить категории");
-      }
-    }
-     finally{
-        if (!controllerCat.signal.aborted) {
-        setIsCategoriesLoading(false);
-      }
-    }
-  }
-
-  loadCategories();
-  return () => {
-    controllerCat.abort()
-  }
-  
-}, [])
 
   return (
     <main className="catalog">
