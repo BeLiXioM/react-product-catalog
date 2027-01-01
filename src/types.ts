@@ -29,3 +29,15 @@ export type Category = {
 ] as const;
 
 export type SortOrder = typeof SORT_ORDERS[number];
+
+export type CartItem = {
+    product: Product;
+    quantity: number;
+}
+
+export type CartContextValue = {
+    items: CartItem[];
+    addToCart: (product: Product) => void;
+    totalQuantity: number;
+    totalPrice: number;
+}

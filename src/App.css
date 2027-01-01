@@ -174,3 +174,55 @@
   font-size: 80px;
   color: #2563eb;
 }
+
+.app-header {
+  width: calc(100% - 48px);
+  max-width: 1392px;
+  margin: 24px auto 0;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.header-inner {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.header-cart {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-icon {
+  font-size: 20px;
+}
+
+.cart-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #dbeafe;
+  color: #2563eb;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cart-total {
+  font-size: 15px;
+  font-weight: 600;
+}
