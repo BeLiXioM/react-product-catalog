@@ -38,6 +38,9 @@ export type CartItem = {
 export type CartContextValue = {
     items: CartItem[];
     addToCart: (product: Product) => void;
+    removeFromCart: (productId: number) => void;
+    increaseQuantity: (productId: number) => void;
+    decreaseQuantity: (productId: number) => void;
     totalQuantity: number;
     totalPrice: number;
 }

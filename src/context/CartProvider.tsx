@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useReducer } from "react";
+import { cartReducer } from "./cartReducer";
 import type { ReactNode } from "react";
-import type { CartItem, Product } from "../types";
+import type { Product } from "../types";
 import { CartContext } from "./CartContext";
 
 
@@ -9,27 +10,29 @@ type CartProviderProps = {
 }
 
 export function CartProvider(props: CartProviderProps){
-    const [items, setItems] = useState<CartItem[]>([]);
-
-    function addToCart(product: Product): void {
-    setItems(previousItems => {
-        const existingItem = previousItems.find(item => item.product.id === product.id);
-        if(existingItem){
-            return previousItems.map(item => {
-                if (item.product.id === product.id){
-                    return {...item, quantity: item.quantity + 1}
-                }
-                return item;
-            });
+    const [items, dispatch] = useReducer(cartReducer, []);
+        
+        function addToCart(product: Product): void {
+        dispatch({ type: "add", product });
         }
-        return [...previousItems, { product, quantity: 1}];
-    });
-}
+
+        function removeFromCart(productId: number): void {
+        dispatch({ type: "remove", productId });
+        }
+
+        function increaseQuantity(productId: number): void {
+         dispatch({ type: "increase", productId });
+        }
+
+        function decreaseQuantity(productId: number): void {
+        dispatch({ type: "decrease", productId });
+        }
+
     const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
     const totalPrice = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
     return (
-    <CartContext.Provider value={{items, addToCart, totalPrice, totalQuantity}}>
+    <CartContext.Provider value={{items, addToCart, removeFromCart, increaseQuantity, decreaseQuantity, totalPrice, totalQuantity}}>
         {props.children}
     </CartContext.Provider>
     );
