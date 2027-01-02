@@ -16,37 +16,36 @@ export default function CartPage() {
         <p>Корзина пуста</p>
       ) : (
         <>
-          <ul>
+          <ul className="cart-list">
             {items.map(({ product, quantity }) => (
-              <li key={product.id}>
+              <li key={product.id} className="cart-item">
                 <h2>{product.title}</h2>
                 <p>Количество: {quantity}</p>
                 <p>Стоимость: {(product.price * quantity).toFixed(2)} $</p>
+                <div className="cart-actions">
                 <button
-                  type="button"
-                  onClick={() => removeFromCart(product.id)}
+                    type="button"
+                    aria-label={`Уменьшить количество: ${product.title}`}
+                    onClick={() => decreaseQuantity(product.id)}
                 >
-                  Удалить
+                    −
                 </button>
                 <button
-                 type="button"
-                 aria-label={`Уменьшить количество: ${product.title}`}
-                 onClick={() => decreaseQuantity(product.id)}
+                    type="button"
+                    aria-label={`Увеличить количество: ${product.title}`}
+                    onClick={() => increaseQuantity(product.id)}
                 >
-                 −
+                    +
                 </button>
-                <button
-                 type="button"
-                aria-label={`Увеличить количество: ${product.title}`}
-                onClick={() => increaseQuantity(product.id)}
-                >
-                 +
+                <button type="button" onClick={() => removeFromCart(product.id)}>
+                    Удалить
                 </button>
+                </div>
               </li>
             ))}
           </ul>
 
-          <p>Итого: {totalPrice.toFixed(2)} $</p>
+          <p className="cart-total-summary">Итого: {totalPrice.toFixed(2)} $</p>
         </>
       )}
     </main>
